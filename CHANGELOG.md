@@ -6,6 +6,8 @@ All notable changes to libaec will be documented in this file.
 ### Fixed
 - Source tarballs created with make dist on macOS no longer contain
   AppleDouble ._* files and xattr headers (#69).
+- aec_encode_get_offsets() returned wrong RSI offsets when a run of
+  zero blocks ended one block before the end of an RSI (#72).
 
 ## [1.1.8] - 2026-11-04
 

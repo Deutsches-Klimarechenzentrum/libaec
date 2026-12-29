@@ -112,6 +112,28 @@ static void data_generator_incr(struct aec_context *ctx)
     }
 }
 
+/* Zero blocks up to the last block of each RSI, which is not zero. */
+static void data_generator_nonzero_last_block(struct aec_context *ctx)
+{
+    size_t nbytes = ctx->bytes_per_sample;
+    if (ctx->obuf_len % nbytes) {
+        fprintf(stderr, "Invalid buffer_size: %zu\n", ctx->obuf_len);
+        exit(1);
+    }
+
+    size_t nvalues = ctx->obuf_len / nbytes;
+    size_t rsi_len = (size_t)ctx->rsi * ctx->block_size;
+    size_t last_block = rsi_len - ctx->block_size;
+
+    memset(ctx->obuf, 0, ctx->obuf_len);
+    for (size_t i = 0; i < nvalues; i++) {
+        if (i % rsi_len >= last_block) {
+            size_t lsb = ctx->flags & AEC_DATA_MSB ? nbytes - 1 : 0;
+            ctx->obuf[i * nbytes + lsb] = i % 2;
+        }
+    }
+}
+
 #define PREPARE_ENCODE(strm_e, ctx, flags) \
 { \
     (strm_e)->flags = flags; \
@@ -408,7 +430,8 @@ int main(void)
     size_t rsis[] = {1, 2, 255, 256, 512, 1024, 4095, 4096};  // RSI size
     size_t bss[]  = {8, 16, 32, 64};  // block size
     size_t bpss[] = {1, 7, 8, 9, 15, 16, 17, 23, 24, 25, 31, 32};  // bits per sample
-    data_generator_t data_generators[] = {data_generator_zero, data_generator_random, data_generator_incr};
+    data_generator_t data_generators[] = {data_generator_zero, data_generator_random, data_generator_incr,
+                                          data_generator_nonzero_last_block};
 
     for (size_t n_i = 0; n_i < sizeof(ns) / sizeof(ns[0]); ++n_i) {
         for (size_t rsi_i = 0; rsi_i < sizeof(rsis) / sizeof(rsis[0]); ++rsi_i) {
