@@ -491,6 +491,7 @@ static int m_flush_block(struct aec_stream *strm)
         state->mode = m_get_block;
 
         if (state->ready_to_capture_rsi &&
+            state->block_nonzero == 0 &&
             state->blocks_avail == 0 &&
             state->offsets != NULL) {
                 vector_push_back(state->offsets, (strm->total_out - strm->avail_out) * 8 + (8 - state->bits));
